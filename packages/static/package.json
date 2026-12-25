@@ -1,6 +1,6 @@
 {
   "name": "kubai-icons-static",
-  "version": "0.33.1",
+  "version": "0.33.2",
   "description": "Kubai Icons as standalone SVG files, for <img>, design tools, native apps and CDNs.",
   "license": "MIT",
   "files": ["svg", "svg-soft", "svg-duotone", "svg-duotone-mono", "svg-line", "icons.json", "duotone.json", "line.json", "categories.json", "LICENSE", "README.md"],

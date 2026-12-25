@@ -1,6 +1,6 @@
 {
   "name": "kubai-icons-svelte",
-  "version": "0.33.1",
+  "version": "0.33.2",
   "description": "Kubai Icons as animated SVG components for Svelte 5.",
   "license": "MIT",
   "type": "module",
@@ -21,7 +21,7 @@
   },
   "files": ["dist", "LICENSE", "README.md"],
   "peerDependencies": { "svelte": "^5.20.0" },
-  "dependencies": { "kubai-icons": "0.33.1" },
+  "dependencies": { "kubai-icons": "0.33.2" },
   "keywords": ["icons", "svelte", "svg", "animated-icons", "kubai"],
   "homepage": "https://icons.kubai.design/",
   "repository": { "type": "git", "url": "git+https://github.com/kubai087/kubai-icons.git", "directory": "packages/svelte" },

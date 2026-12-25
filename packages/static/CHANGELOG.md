@@ -1,5 +1,11 @@
 # kubai-icons-static
 
+## 0.33.2
+
+### Patch Changes
+
+- Redraw the line icon `check-check` larger, so it no longer looks smaller than the icons beside it: a full check in front and a shorter one after it. ([#328](https://github.com/kubai087/kubai-icons/pull/328))
+
 ## 0.33.1
 
 ### Patch Changes

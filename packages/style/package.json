@@ -1,6 +1,6 @@
 {
   "name": "kubai-icons-style",
-  "version": "0.33.1",
+  "version": "0.33.2",
   "description": "The Kubai style engine: redraws the Kubai line icons a project uses anywhere between round and sharp, with one command.",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
