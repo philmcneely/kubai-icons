@@ -3,7 +3,7 @@ name: kubai-line
 description: 生成风格统一的线性功能图标：24 网格，参考 SF Symbols 的圆润线条，线宽随旁边文字的字重变化（0.5–3，常规 2），常规线宽下直线边缘落在整像素上，按光学中心摆放。一份绘制得到线性、线性双色、面性、面性填充四种变体，悬停时播放表现图标含义的动效，也可导出静态 SVG。用户要求线性、线条、描边、outline、line、SF Symbols 风格的图标，可调线宽的图标，或向这套线性图标添加新图标时使用。
 license: Kubai Icons License (source-available). Complete terms in LICENSE.
 metadata:
-  version: "4.5.0"
+  version: "4.6.0"
   display_name: "Kubai 线性图标"
   display_name_en: "Kubai Line Icons"
   description_zh: "按统一风格绘制线性功能图标：24 网格、圆润线条、线宽随字重变化，一份绘制得到四种变体，悬停时播放表现图标含义的动效，可导出静态 SVG。"

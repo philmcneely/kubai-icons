@@ -23,7 +23,7 @@ export default function Page() {
         </div>
       <Code code={installSkillPrompt("zh")} />
       <div className="my-5 space-y-5">
-          <p>以上方式会同时安装三种风格。如只需双色或线性风格，从<a href={`${REPO}/releases/tag/v3.9.0`}>最新版本</a>下载 <code>kubai-duotone</code> 或 <code>kubai-line</code>，解压到同一个 skills 文件夹。</p>
+          <p>以上方式会同时安装三种风格。如只需双色或线性风格，从<a href={`${REPO}/releases/tag/v3.10.0`}>最新版本</a>下载 <code>kubai-duotone</code> 或 <code>kubai-line</code>，解压到同一个 skills 文件夹。</p>
           <h2>使用</h2>
           <p>安装完成后，让 Agent 为你的项目绘制图标即可，例如：“使用 Kubai Icons Skill，为这个仓库中的功能绘制图标。”不支持 Skill 的 Agent 可以读取克隆文件夹中的 <code>SKILL.md</code> 并按其说明操作。</p>
           <h2>分享你的图标</h2>
