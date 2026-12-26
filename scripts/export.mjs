@@ -12,11 +12,13 @@
 // hover. --size sets the width and height in pixels. --pad adds room around the 31×29
 // canvas, in icon units, so the drop shadow isn't cut off. Files go to export/ unless
 // --out says otherwise, one <name>.svg per icon.
-import { execFileSync } from 'node:child_process';
+//
+// Uses a headless browser, or jsdom (npm install jsdom) when there is none.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { findChrome, dump, NO_BROWSER } from './chrome.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -33,18 +35,6 @@ const fail = (msg) => { console.error(msg); process.exit(1); };
 if (!['rest', 'hover'].includes(state)) fail('--state takes rest or hover.');
 if (accent && !/^#[0-9a-f]{6}$/i.test(accent)) fail('--accent takes a colour like #F59E0B.');
 if (!(size > 0) || !(pad >= 0)) fail('--size and --pad take positive numbers.');
-
-const chrome = process.env.CHROME || [
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  '/Applications/Chromium.app/Contents/MacOS/Chromium',
-  '/usr/bin/google-chrome',
-  '/usr/bin/chromium',
-  '/usr/bin/chromium-browser',
-  // Windows installs Chrome per machine or per user.
-  ...['PROGRAMFILES', 'PROGRAMFILES(X86)', 'LOCALAPPDATA'].filter((v) => process.env[v])
-    .map((v) => path.join(process.env[v], 'Google', 'Chrome', 'Application', 'chrome.exe'))
-].find((p) => fs.existsSync(p));
-if (!chrome) fail('Chrome not found. Set CHROME to the browser binary.');
 
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const icons = read('src/icons.js');
@@ -94,16 +84,32 @@ const page = html
   .replace(/<script src="src\/engine\.js"><\/script>\s*<script src="src\/icons\.js"><\/script>\s*<script src="src\/app\.js"><\/script>/,
     `<script>\n${js}\n</script><script>{${script}}</script>`);
 
-const work = fs.mkdtempSync(path.join(os.tmpdir(), 'kubai-icons-export-'));
+// The page needs a DOM, not a picture: jsdom draws the same SVG where no browser works.
+async function withJsdom() {
+  let JSDOM;
+  try { ({ JSDOM } = await import('jsdom')); } catch { return null; }
+  const quiet = page.replace('<head>', '<head><script>window.matchMedia = () => ({ matches: true, addEventListener() {} });</script>');
+  return new JSDOM(quiet, { runScripts: 'dangerously', pretendToBeVisual: true }).serialize();
+}
+
+let browser = true;
+try { findChrome(); } catch (e) { if (!e.noBrowser) throw e; browser = false; }
 let dom;
-try {
-  const file = path.join(work, 'export.html');
-  fs.writeFileSync(file, page);
-  dom = execFileSync(chrome, ['--headless=new', '--disable-gpu', '--force-prefers-reduced-motion', `--user-data-dir=${path.join(work, 'profile')}`,
-    '--virtual-time-budget=3000', '--dump-dom', 'file://' + file],
-  { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 256 * 1024 * 1024 });
-} finally {
-  fs.rmSync(work, { recursive: true, force: true });
+if (browser) {
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'kubai-icons-export-'));
+  try {
+    const file = path.join(work, 'export.html');
+    fs.writeFileSync(file, page);
+    dom = dump(file, { args: ['--force-prefers-reduced-motion'] });
+  } finally {
+    fs.rmSync(work, { recursive: true, force: true });
+  }
+} else {
+  dom = await withJsdom();
+  if (!dom) {
+    console.error('Nothing exported: no working headless browser and no jsdom. Run `npm install jsdom` in this folder, then export again; it needs no browser.');
+    process.exit(NO_BROWSER);
+  }
 }
 const err = dom.match(/data-err="([^"]*)"/);
 if (err) fail(err[1]);

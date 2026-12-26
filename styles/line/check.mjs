@@ -75,7 +75,7 @@ import { stubs } from './stub.mjs';
 import { bites } from './bite.mjs';
 import { pokes, strays } from './poke.mjs';
 import { heads, TURN } from './arrow.mjs';
-import { screenshot, evaluate } from './chrome.mjs';
+import { screenshot, evaluate, needChrome, NO_BROWSER } from './chrome.mjs';
 import { changed, record } from './passed.mjs';
 import { hasStyle } from './styles.mjs';
 import { spaced } from './spacing.mjs';
@@ -109,6 +109,12 @@ if (args.includes('--changed')) {
   onlyArg = todo.join(',');
 }
 const names = onlyArg ? onlyArg.split(',') : Object.keys(ALL);
+// Without a browser or esbuild nothing is checked: say so, with status 3, before anything is written.
+needChrome();
+try { await import('esbuild'); } catch {
+  console.error('The self-check did not run: it needs esbuild. Run `npm install esbuild` in this folder, then check again.');
+  process.exit(NO_BROWSER);
+}
 execFileSync('node', [path.join(here, 'build.mjs'), ...(args.includes('--out') ? ['--out', out] : [])], { stdio: 'inherit' });
 execFileSync('node', [path.join(here, 'sheet.mjs'), '--out', out, ...(onlyArg ? ['--only', onlyArg] : [])], { stdio: 'inherit' });
 

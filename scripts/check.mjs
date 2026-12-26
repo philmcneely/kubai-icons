@@ -19,12 +19,12 @@
 // comparison; --accent paints every icon in one accent colour in the colourful palette
 // (use a light one such as #F59E0B to check marks); --scale renders every sheet at n×
 // (use 3 or 4 to look for seams).
-// CHROME overrides the browser path. Nothing ever opens a visible window, and every
-// temporary file stays inside the output folder.
-import { execFileSync } from 'node:child_process';
+// CHROME overrides the browser path. Nothing ever opens a visible window. The run exits with
+// status 3, and writes no findings.md, when there is no browser to check with.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { needChrome, shoot, dump } from './chrome.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -35,21 +35,6 @@ const extra = list(opt('--with'));
 const scale = Math.max(1, Number(opt('--scale')) || 1);
 const accent = opt('--accent');
 const out = path.resolve(opt('--out') || path.join(root, 'check-out'));
-
-const chrome = process.env.CHROME || [
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  '/Applications/Chromium.app/Contents/MacOS/Chromium',
-  '/usr/bin/google-chrome',
-  '/usr/bin/chromium',
-  '/usr/bin/chromium-browser',
-  // Windows installs Chrome per machine or per user.
-  ...['PROGRAMFILES', 'PROGRAMFILES(X86)', 'LOCALAPPDATA'].filter((v) => process.env[v])
-    .map((v) => path.join(process.env[v], 'Google', 'Chrome', 'Application', 'chrome.exe'))
-].find((p) => fs.existsSync(p));
-if (!chrome) {
-  console.error('Chrome not found. Set CHROME to the browser binary.');
-  process.exit(1);
-}
 
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const icons = read('src/icons.js');
@@ -77,6 +62,7 @@ if (accent && !/^#[0-9a-f]{6}$/i.test(accent)) {
   process.exit(1);
 }
 
+needChrome();
 fs.mkdirSync(out, { recursive: true });
 const work = fs.mkdtempSync(path.join(out, '.work-'));
 const pages = [];
@@ -105,10 +91,7 @@ function shot(name, content, w, h, factor = 1) {
   const file = path.join(work, name + '.html');
   fs.writeFileSync(file, content);
   pages.push(file);
-  execFileSync(chrome, ['--headless=new', '--disable-gpu', '--force-prefers-reduced-motion', `--user-data-dir=${path.join(work, 'profile')}`,
-    '--hide-scrollbars', '--virtual-time-budget=3000', `--window-size=${Math.round(w)},${Math.round(h)}`,
-    `--force-device-scale-factor=${factor * scale}`, `--screenshot=${path.join(out, name + '.png')}`, 'file://' + file],
-  { stdio: 'ignore' });
+  shoot(file, path.join(out, name + '.png'), { width: Math.round(w), height: Math.round(h), scale: factor * scale, budget: 3000, args: ['--force-prefers-reduced-motion'] });
 }
 
 // The icons on show, in order, and helpers that mount extra copies of them. A copy takes
@@ -203,15 +186,19 @@ try {
   // Errors: dump each page's DOM and read the attribute the listener recorded.
   let measured = [];
   const errors = pages.map((file) => {
-    const dom = execFileSync(chrome, ['--headless=new', '--disable-gpu', '--force-prefers-reduced-motion', `--user-data-dir=${path.join(work, 'profile')}`,
-      '--virtual-time-budget=3000', '--dump-dom', 'file://' + file],
-    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 256 * 1024 * 1024 });
+    const dom = dump(file, { args: ['--force-prefers-reduced-motion'], timeout: 60000 + count * 5000 });
     const r = dom.match(/<pre id="kubai-measure">([\s\S]*?)<\/pre>/);
     if (r) measured = JSON.parse(r[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&'));
     const m = dom.match(/data-err="([^"]*)"/);
     return m ? `${path.basename(file, '.html')}: ${m[1]}` : null;
   }).filter(Boolean);
   console.log(errors.length ? `Script errors:\n${errors.join('\n')}` : 'No script errors.');
+
+  // A run that measured fewer icons than it shows has not checked them.
+  if (measured.length !== count) {
+    fs.rmSync(path.join(out, 'findings.md'), { force: true });
+    throw new Error(`Not checked: ${measured.length} of ${count} icons were measured.${errors.length ? ' Fix the script errors above first.' : ''}`);
+  }
 
   // Findings, lowest score first. They point at likely problems; the sheets decide.
   const KM = new Function(`${measureJs}; return KubaiMeasure;`)();

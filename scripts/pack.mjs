@@ -27,7 +27,7 @@ const ref = opt('--ref', 'HEAD');
 const out = path.resolve(opt('--out', path.join(root, 'dist')));
 
 // What the skill needs at run time; the README media, history and repository tooling stay out.
-const FILES = ['SKILL.md', 'PROMPT.md', 'LICENSE', 'README.md', 'index.html', 'src', 'scripts/check.mjs', 'scripts/measure.js', 'scripts/export.mjs', 'styles'];
+const FILES = ['SKILL.md', 'PROMPT.md', 'LICENSE', 'README.md', 'index.html', 'src', 'scripts/check.mjs', 'scripts/chrome.mjs', 'scripts/measure.js', 'scripts/export.mjs', 'styles'];
 
 // The files of the two styles that are also skills of their own. Maintainer tools in those
 // folders are not listed, so they stay out.
@@ -89,7 +89,7 @@ function workbuddy(from, to) {
       change(/^(---\n[\s\S]*?\n)---\n/, (all, front) => `${front}${WORKBUDDY}---\n`);
       change(/（单独的 skill `kubai-(?:duotone|line)`）/g, '');
       change(/双色面性风格是独立的 skill（`kubai-duotone`），文件位于 `duotone\/`；线性风格也是独立的 skill（`kubai-line`），文件位于 `line\/`。/, '双色面性风格的文件位于 `duotone/`，线性风格的文件位于 `line/`。');
-      change(/各自目录中的 `SKILL\.md`/, '各自目录中的 `STYLE.md`');
+      change(/各自目录中的 `SKILL\.md`/g, '各自目录中的 `STYLE.md`');
       change(/(duotone|line)\/SKILL\.md/g, '$1/STYLE.md');
     }
     fs.mkdirSync(path.dirname(target), { recursive: true });

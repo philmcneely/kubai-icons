@@ -25,13 +25,14 @@ metadata:
 - `variants.mjs`：规则生成的变体用的辅助函数：斜线关闭（`off`、`offFill`）和角标缺口（`notched`），分类文件和 `icons.mjs` 共用。
 - `tidy.mjs`：整理切口。被遮挡、被斜线或角标切开后，`tidy()` 去掉留下的短钩和碎段；整个分类用 `tidied()`。
 - `icons.mjs`、`set/`：范例。最早的 55 个在 `icons.mjs`，其余按分类放在 `set/<分类>.mjs`。每个图标写明各部分的角色和墨量（`plan`、`weights`）、悬停动效 `fx`，需要时写切换目标 `swap`。
+- `ai.mjs`：给已有图标加四角星，生成智能功能一族（`<物体>-ai`）。
 - `catalog.mjs`、`CATALOG.md`：全部图标的清单，对照 Kubai Icons、Lucide、Hugeicons 和 SF Symbols 的语义。
 - `motion.mjs`：动效运行代码，无依赖，可直接用于页面。
 - `check.mjs`：自检。以 1.5 到 2.5 的每一档线宽和线性、面性两种变体渲染，测量关键形状、画布、间距、墨量、主体、线宽、整像素、光学中心、面性镂空留下的细边和残片，切开后留下的碎段（`stub.mjs`），线条端点穿出相连的笔画（`poke.mjs`，静止和动效的每一帧），弯箭头的方向（`arrow.mjs`），以及动效是否超出画布，结果写入 `findings.md`，并输出总览图、参考线叠图和逐帧图。
 - `preview.mjs`：四种变体并排的预览图，用于检查线性双色和面性填充。
 - `export.mjs`：导出独立 SVG，可选线宽、变体和颜色。
 - `build.mjs`、`page.*`：预览页，构建为独立的 `index.html`。
-- `chrome.mjs`：自检、预览和导出共用的无头 Chrome 工具。
+- `chrome.mjs`：自检和预览共用的无头浏览器工具。
 - `CHANGELOG.md`：历次修改的问题和改法。遇到类似问题先查阅此文件。
 
 ## 流程
@@ -41,7 +42,7 @@ metadata:
    - 静态：独立的 `.svg` 文件，选定线宽和变体。用户提到"切图""SVG 文件""放进 Figma""在 App 中使用"等，即为静态。
    - 带悬停动效：SVG 加 `motion.mjs`，在网页中运行。
 3. 确定工作位置：
-   - 新建一套：将 `kit.mjs`、`smooth.mjs`、`styles.mjs`、`spacing.mjs`、`parts.mjs`、`variants.mjs`、`icons.mjs`、`set/`、`catalog.mjs`、`motion.mjs`、`check.mjs`、`sheet.mjs`、`frames.*`、`pixel.mjs`、`optical.mjs`、`sliver.mjs`、`stub.mjs`、`bite.mjs`、`poke.mjs`、`arrow.mjs`、`passed.mjs`、`bends.mjs`、`tint.mjs`、`tidy.mjs`、`ends.mjs`、`preview.mjs`、`export.mjs`、`chrome.mjs` 复制到目标位置，在副本中工作，保留各文件开头的版权声明。`GUIDE.md`、`SKILL.md` 和 `CHANGELOG.md` 只保留在 skill 中，不复制（见 `LICENSE` 第 4 条）。用户打算把这套图标作为图标库对外发布或出售（图标包、npm 包、Figma 社区文件、素材站等）时，先提醒对方 `LICENSE` 第 3 条：可以作为自己产品、品牌或组织（包括设计系统）的图标发布，不能作为通用图标库发布。
+   - 新建一套：将 `kit.mjs`、`smooth.mjs`、`styles.mjs`、`spacing.mjs`、`parts.mjs`、`variants.mjs`、`icons.mjs`、`ai.mjs`、`set/`、`catalog.mjs`、`motion.mjs`、`check.mjs`、`sheet.mjs`、`frames.*`、`pixel.mjs`、`optical.mjs`、`sliver.mjs`、`stub.mjs`、`bite.mjs`、`poke.mjs`、`arrow.mjs`、`passed.mjs`、`bends.mjs`、`tint.mjs`、`tidy.mjs`、`ends.mjs`、`preview.mjs`、`export.mjs`、`chrome.mjs`、`build.mjs`、`page.*` 复制到目标位置，在副本中工作，保留各文件开头的版权声明。`GUIDE.md`、`SKILL.md` 和 `CHANGELOG.md` 只保留在 skill 中，不复制（见 `LICENSE` 第 4 条）。用户打算把这套图标作为图标库对外发布或出售（图标包、npm 包、Figma 社区文件、素材站等）时，先提醒对方 `LICENSE` 第 3 条：可以作为自己产品、品牌或组织（包括设计系统）的图标发布，不能作为通用图标库发布。
    - 向已有的一套添加：在对应分类的 `set/<分类>.mjs` 中追加，新分类要在 `set/index.mjs` 登记。
 4. 按 `GUIDE.md` 绘制：先写各部分的角色和墨量（第 3 节），选定关键形状（第 1 节），先阅读结构最接近的范例，能复用 `parts.mjs` 的部件就复用。动效表现物体在现实中的动作，有开关状态的写 `swap` 和 `enter`（第 5 节）；物体会转动、翻开或被扫描的，先按第 5.1 节判断是否用立体动作，参考地球、打开的书、笔记本电脑、扫码几个范例。同一物体的关闭、新建、完成等用规则生成的变体，不另画物体（第 4.4 节）。画的时候注意这几条，它们是最常见的返工原因：
    - 只画通用的界面功能图标；具体的衣物、食物、家具、动物、场所不画。部件越少越好，复杂度不超过同类范例（第 3 节、第 7 节）。
@@ -49,8 +50,8 @@ metadata:
    - 能用线框就不用实心（第 2.3 节）。手、手套等画成一个整体。
    - 一条线接到另一条笔画上时，端点落在那条笔画的中线上，每个字重都不穿出，动效中也不穿出；切开后不留碎段和短钩，用 `tidy()` 整理（第 3.1 节）。
    - 弯箭头沿圆弧方向，转动方向与箭头一致（第 3.2 节）。字母按笔画顺序一笔一笔写出（第 5 节）。
-5. 运行自检（第 6 节），清空 Findings，再按清单检查总览图、参考线叠图，以及 `preview.mjs` 输出的四种变体。自检量不出“好不好认”和“好不好看”：在总览图上把新图标和同类范例放在一起，按线性 1.5、2.5 和面性各看一遍。
-6. 导出（第 8 节），并告知用户所用的线宽、变体和颜色。
+5. 运行自检（第 6 节），清空 Findings，再按清单检查总览图、参考线叠图，以及 `preview.mjs` 输出的四种变体。自检量不出“好不好认”和“好不好看”：在总览图上把新图标和同类范例放在一起，按线性 1.5、2.5 和面性各看一遍。没有可用的浏览器时，按“环境”一节处理。
+6. 导出（第 8 节），并告知用户所用的线宽、变体和颜色。用户指定了目录、文件名或说明文档的，按用户的要求写；说明里写明自检结果。先导出一版，再按自检结果修改并更新，保证任何时候中断都有可用的交付。
 
 ```bash
 node check.mjs --changed                       # 只查上次通过后改过的图标
@@ -62,9 +63,18 @@ node export.mjs --variant line-duo --color #5A76F2 --out 目标目录
 
 ## 环境
 
-- Node 18 及以上，以及 Chrome。可用环境变量 `CHROME` 指定浏览器路径。
+- Node 18 及以上。绘制和导出不需要浏览器。
+- 自检需要无头浏览器：Chrome、Chromium 或 Edge。脚本自己查找，也会找 Playwright 下载的浏览器；环境变量 `CHROME` 可指定路径。
 - 自检和预览页用 esbuild 打包页面脚本，运行前先在工作目录安装：`npm install esbuild`。
 - 所有检查在无头模式下运行，不打开可见窗口，也不影响用户正在使用的浏览器。
+
+### 没有可用的浏览器时
+
+脚本以状态码 3 退出，说明试过哪些浏览器，不生成 `findings.md`。这表示没有检查，不是检查通过。按顺序处理：
+
+1. 试一次 `npx --yes playwright install chromium`（Linux 上缺系统库时加 `--with-deps`），再运行自检。
+2. 仍不可用，就跳过自检继续交付，不要反复排查浏览器，也不要改动自检脚本。对照规则逐条人工核对图标代码。
+3. 照常导出，并在交付说明里写明“自检未运行”和原因，不要写成已通过。
 
 ---
 

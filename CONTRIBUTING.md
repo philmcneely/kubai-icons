@@ -68,7 +68,7 @@ Request an icon you need with the icon request form instead of a pull request if
 
 ### Setup
 
-Nothing to install. Open `index.html` in a browser to see the gallery. The scripts need Node.js 18 or later and Chrome (set `CHROME` if it isn't found):
+Nothing to install. Open `index.html` in a browser to see the gallery. The scripts need Node.js 18 or later, and the self-checks Chrome, Chromium or Edge (set `CHROME` if it isn't found):
 
 ```bash
 node scripts/check.mjs --only 文件夹,邮件     # self-check, screenshots in check-out/

@@ -12,7 +12,7 @@
 | `smooth.mjs` | 平滑圆角、多边形、圆角矩形、圆（与双色风格相同的算法） |
 | `spacing.mjs` | 间距调小时，把分开的部件移近（第 3.1 节） |
 | `export.mjs` | 导出独立 SVG：任选线宽、变体和颜色 |
-| `chrome.mjs` | 自检和导出共用的无头 Chrome 工具 |
+| `chrome.mjs` | 自检和预览共用的无头浏览器工具 |
 | `CHANGELOG.md` | 历次修改的问题和改法 |
 | `catalog.mjs`、`CATALOG.md` | 全部图标的清单：名称、中文名、分类、对应的 SF Symbols（见第 7 节） |
 | `parts.mjs` | 多个图标共用的部件和形状（杯形、拱形、心形、定位针、云、星形、齿轮等） |

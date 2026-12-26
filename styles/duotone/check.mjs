@@ -25,12 +25,13 @@
 // another icons file in the same format (default icons.mjs next to this script); --out picks the
 // output folder (default check-out next to this script). An icon can declare a finding it
 // intends with allow: { rule: '理由' }; it is listed under Allowed instead of Findings.
-// The run exits with status 1 while any finding is unresolved.
+// The run exits with status 1 while any finding is unresolved, and with status 3, writing
+// nothing, when there is no browser to check with.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { render, keyBox, FIT, KEYLINES, TONES } from './kit.mjs';
-import { screenshot, evaluate } from './chrome.mjs';
+import { screenshot, evaluate, needChrome } from './chrome.mjs';
 // Hover motion is optional: a set without motions.mjs is checked as static.
 const MOTION = fs.existsSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'motions.mjs'))
   ? (await import('./motions.mjs')).MOTION : {};
@@ -48,6 +49,7 @@ const missing = extra.filter((n) => !ICONS[n]);
 if (missing.length) console.warn(`Skipped --with icons that aren't in this set: ${missing.join(', ')}`);
 const names = only.length ? [...new Set([...only, ...extra.filter((n) => ICONS[n])])] : Object.keys(ICONS);
 const checked = only.length ? only : names;
+needChrome();
 fs.mkdirSync(out, { recursive: true });
 
 let uid = 0;

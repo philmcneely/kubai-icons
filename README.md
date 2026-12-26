@@ -305,7 +305,7 @@ The self-check draws every icon at each stroke width from 1.5 to 2.5 and measure
 
 <br />
 
-Needs Node.js 18 or later and Chrome. Everything runs headless.
+Needs Node.js 18 or later. The self-checks also need Chrome, Chromium or Edge, run headless; the exports work without a browser (the layered style then needs `npm install jsdom`).
 
 ```bash
 node scripts/check.mjs --only 剪刀,地图 --with 文件夹,邮件,下载
