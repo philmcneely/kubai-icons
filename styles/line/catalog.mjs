@@ -4,7 +4,7 @@
 // matched to SF Symbols where there is a clear equivalent (sf, reference only). Drawn icons live
 // in icons.mjs and set/.
 
-export const CATEGORY_ZH = {"files":"文件", "text":"文字与编辑", "interface":"界面", "layout":"布局", "arrows":"箭头", "communication":"沟通", "people":"人物", "security":"安全", "devices":"设备", "media":"媒体", "charts":"图表", "commerce":"商业与金融", "time":"时间", "weather":"天气", "nature":"自然", "home":"家居", "food":"饮食", "travel":"出行与地图", "transport":"交通", "tools":"工具", "development":"开发", "science":"科学", "education":"教育", "health":"健康", "sports":"运动与游戏", "shapes":"形状"};
+export const CATEGORY_ZH = {"files":"文件", "text":"文字与编辑", "interface":"界面", "layout":"布局", "arrows":"箭头", "communication":"沟通", "people":"人物", "security":"安全", "devices":"设备", "media":"媒体", "charts":"图表", "commerce":"商业与金融", "time":"时间", "weather":"天气", "nature":"自然", "home":"家居", "food":"饮食", "travel":"出行与地图", "transport":"交通", "tools":"工具", "development":"开发", "science":"科学", "education":"教育", "health":"健康", "sports":"运动", "shapes":"形状", "clothing":"服饰与美妆", "power":"电源与连接", "music":"音乐与音频", "animals":"动物", "kitchen":"厨房", "buildings":"建筑", "games":"游戏与玩具"};
 
 export const CATALOG = [
   {name: "check", zh: "对勾", category: "interface", sf: "checkmark"},
