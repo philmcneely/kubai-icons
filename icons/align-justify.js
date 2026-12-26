@@ -2,19 +2,23 @@ import { defineIcon, WHITE, at, clamp01 } from '../packages/core/src/kit.js';
 import { card, bar, ROWS } from './_files-text.js';
 import { stagger } from './_interface.js';
 
+// Both margins, and where the word gap of each line opens.
+const X0 = 8.6, X1 = 22.4, GAP = 2.6;
+const AT = [14, 17, 15.2];
+
 export default defineIcon({
   name: 'align-justify',
   zh: '两端对齐',
   category: 'text',
   tags: ['align', 'justify', 'justified', 'paragraph', 'text', 'format', '对齐'],
-  // Lines of text set full width; on hover each one gathers in and spreads out to both edges again.
+  // Lines of text set full width; on hover a word gap opens in each one after another, while both ends stay on the margins.
   svg: (u) => card(u, ROWS.map((_, i) => `<path data-n="r${i}" ${WHITE}/>`).join('')),
   target: (h) => ({ o: h ? 1 : 0 }),
   draw(p, E) {
-    const o = clamp01(p.o);
     ROWS.forEach((y, i) => {
-      const w = 13.8 - 8.6 * Math.sin(Math.PI * stagger(o, i, 3, 0.7));
-      at(E['r' + i], { d: bar(15.5 - w / 2, y, w) });
+      // The second word lies under the end of the first until that has drawn back from it.
+      const t = stagger(clamp01(p.o), i, 3, 0.6), left = AT[i] - GAP / 2, right = AT[i] + GAP / 2;
+      at(E['r' + i], { d: bar(X0, y, X1 - X0 + (left - X1) * t) + bar(right, y, X1 - right) });
     });
   }
 });

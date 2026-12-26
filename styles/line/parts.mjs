@@ -9,6 +9,22 @@ import { bent, arc, drawn } from './smooth.mjs';
 export const n = (v) => +(+v).toFixed(3);
 export const P = 'primary', S = 'secondary', D = 'detail';
 
+// Hover motion of a part that is aligned on one side: it is resized to k times its length along key
+// (gx or gy) and back, smoothly and without a swing past either size. The side it is aligned on, at
+// the point o, never moves. wait holds it back by that many steps, so parts can follow one another.
+const STEP = 60;
+const swell = (from, to, wait) => [...Array(wait + 1).fill(from), ...Array.from({ length: 13 }, (_, i) => n(from + (to - from) * (i < 6 ? (i + 1) / 6 : (12 - i) / 7)))];
+export function resize(on, key, k, o, wait = 0) {
+  const keys = swell(1, k, wait);
+  return { t: 'keys', on, o, ms: keys.length * STEP, [key]: keys };
+}
+// The same for a part hidden at rest: it grows from a dot at o, under another line's end, and back.
+// It shows and hides only as that dot, so give the other line the same wait, 1 or more.
+export function sprout(on, key, o, wait = 1) {
+  const keys = [...swell(0.01, 1, wait), 0.01], end = keys.length - 1;
+  return { t: 'keys', on, o, ghost: true, ms: keys.length * STEP, [key]: keys, a: keys.map((_, i) => (i > 0 && i < end ? 1 : 0)) };
+}
+
 // A circular fillet of radius R at corner Q of the path A → Q → B (centre line): the points where
 // it leaves the edge from A and joins the edge to B, and the SVG arc between them. The arc is
 // tangent to both edges, so the outline turns without a kink (a hand's thumb into its palm).

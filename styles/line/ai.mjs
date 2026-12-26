@@ -8,7 +8,7 @@ import { factoryParts } from './set/home.mjs';
 import { puzzlePiece } from './set/development.mjs';
 import { lessDisc } from './variants.mjs';
 import { distance, flatten } from './ends.mjs';
-import { n } from './parts.mjs';
+import { n, resize } from './parts.mjs';
 import { tidy } from './tidy.mjs';
 
 const [SX, SY, SR] = AI_SPARK;
@@ -173,7 +173,8 @@ export function aiIcons(I) {
     highlighter: ['智能划重点', { ...left, place: 0.84, ...own, fit: edit({ mark: (l, g) => ({ d: l.d.replace(/(M\S+) \S+?(L\S+) \S+$/, `$1 ${23 - g.h}$2 ${23 - g.h}`) }), band: (l, g, ctx) => (ctx?.variant === 'fill' && g.s > 2 ? { d: g.seg(12.45, 14.6, 14.3, 16.45) } : {}) }) }],
     languages: ['智能翻译', { place: { k: 0.86, dx: 0.24, dy: 3.22 }, ...own, fit: edit({ A: shift(2.3, 2.8, 0.87), bar: (l) => ({ d: l.d.replace(/L\S+/, 'L10.99') }) }) }],
     'spell-check': ['智能校对', { place: 0.86, ...own, fit: edit({ A: shift(0, -0.6), check: shift(0.8, 0.4) }) }],
-    'align-left': ['智能排版', {}],
+    // (the first two lines end at the sparkle, so only the two below it are set anew)
+    'align-left': ['智能排版', { fx: [resize(['l2'], 'gx', 0.5, [3, 12]), resize(['l3'], 'gx', 1.8, [3, 12], 1)] }],
     'text-cursor-input': ['提示词输入', { place: { k: 0.82, dx: 0.18, dy: 4.9 }, tidy: { scrap: 5 } }],
     list: ['智能清单', { ...own, drop: ['l0'], fit: edit(Object.fromEntries([0, 1, 2].flatMap((i) => [[`p${i}`, (l, g) => ({ d: g.dot(4, rowsOf(g)[i], 1.1 - Math.max(0, g.s - 2) * 0.2) })], [`l${i}`, (l, g) => ({ d: g.span(10, rowsOf(g)[i], 22, rowsOf(g)[i]) })]]))) }],
     'list-checks': ['智能任务', own],

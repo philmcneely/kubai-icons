@@ -7,7 +7,7 @@
  "alarm-clock": "An alarm clock with twin bells on two feet. On hover it rings: it rocks on its feet, the swings die away and it comes to rest upright again.",
  "album": "An album sleeve with its record half out; on hover the record slides further out and turns.",
  "align-center": "Centered lines of text; on hover they reflow to new lengths about the middle.",
- "align-justify": "Lines of text set full width; on hover each one gathers in and spreads out to both edges again.",
+ "align-justify": "Lines of text set full width; on hover a word gap opens in one after another, while both ends stay on the margins.",
  "align-left": "Lines of text set flush left; on hover they reflow one after another to new lengths along the left edge.",
  "align-right": "Lines of text set flush right; on hover they reflow one after another to new lengths along the right edge.",
  "alphabet-blocks": "Three letter blocks stacked in a pyramid; on hover the top block is lifted and set back down with a little tilt, as a child stacks it.",

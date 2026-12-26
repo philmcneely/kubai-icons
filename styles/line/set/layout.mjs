@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Kubai087. Licensed under the Kubai Icons License; see LICENSE.
 // layout: icons of this catalogue category (catalog.mjs), drawn by the rules in GUIDE.md.
 // To draw: app-window kanban layout-dashboard columns rows grid sidebar panel-bottom list-view gallery-view
-import { n, P, S, D, cup, arch, heart, pin, cloud, hill, flagCloth, star, gear, speaker, shell, line, solid, dashedSquare } from '../parts.mjs';
+import { n, P, S, D, resize, cup, arch, heart, pin, cloud, hill, flagCloth, star, gear, speaker, shell, line, solid, dashedSquare } from '../parts.mjs';
 import { counterOf, cornerOf } from '../kit.mjs';
 import { tidied } from '../tidy.mjs';
 
@@ -78,7 +78,7 @@ const axisLine = (g, T, x, y0, y1, nm) => { const [a, b] = [T([x, y0]), T([x, y1
 // align: the bars (8 thick, 2 apart) laid against the axis at the start, across it at the centre,
 // or against it at the end.
 function alignTo(axis, at, label) {
-  const T = TR[axis], d = axis === 'v' ? 'x' : 'y';
+  const T = TR[axis], key = axis === 'v' ? 'gx' : 'gy';
   const [top, bot, ax] = { start: [[5, 23], [5, 14], 1], center: [[1, 23], [5, 19], 12], end: [[1, 19], [10, 19], 23] }[at];
   const side = { start: axis === 'v' ? '左' : '上', center: '中', end: axis === 'v' ? '右' : '下' }[at];
   return {
@@ -91,15 +91,15 @@ function alignTo(axis, at, label) {
       const x = ax === 1 ? 1 + h : ax === 23 ? 23 - h : ax;
       return [axisLine(g, T, x, 1 + h, 23 - h, 'axis'), bar(g, T, top[0], 3, top[1], 11, 'b0'), bar(g, T, bot[0], 13, bot[1], 21, 'b1')];
     },
-    // the shorter bar comes in from out of line and settles against the axis
-    fx: { t: 'from', on: ['b1'], [d]: { start: 4, center: 3, end: -4 }[at] }
+    // the bars change length, one longer as the other gets shorter, and stay in line with the axis
+    fx: [resize(['b0'], key, 0.6, T([{ start: 6, center: 12, end: 18 }[at], 12])), resize(['b1'], key, { start: 1.8, center: 1.5, end: 1.8 }[at], T([{ start: 6, center: 12, end: 18 }[at], 12]), 1)]
   };
 }
 // distribute: two bars (8 thick, 6 apart, one longer) standing across the axis, spread out
 // (center: a line through the middle of each), pushed to the ends (between: a line at each end,
 // on the bars' outer sides) or gathered about a centre line (justify).
 function distribute(axis, how, label) {
-  const T = TR[axis], d = axis === 'v' ? 'y' : 'x';
+  const T = TR[axis], key = axis === 'v' ? 'gy' : 'gx';
   // points are given as [along, across]: the bars stand upright side by side in the horizontal
   // family and lie one above the other in the vertical one
   const H = (p) => T(p);
@@ -123,9 +123,9 @@ function distribute(axis, how, label) {
         : how === 'between' ? [seg(1 + h, 1 + h, 23 - h, 'l0'), seg(23 - h, 1 + h, 23 - h, 'l1')] : [seg(12, 1 + h, 23 - h, 'l0')];
       return [...lines, ...bars];
     },
-    fx: how === 'center' ? [{ t: 'keys', on: ['b0', 'l0'], [d]: [-1, 0] }, { t: 'keys', on: ['b1', 'l1'], [d]: [1, 0] }]
-      : how === 'between' ? [{ t: 'from', on: ['b0'], [d]: 4 }, { t: 'from', on: ['b1'], [d]: -4 }]
-        : [{ t: 'from', on: ['b0'], [d]: -1 }, { t: 'from', on: ['b1'], [d]: 1 }]
+    // the bars change width one after the other and stay where they are aligned: on their own centre
+    // lines (center), against their own ends (between), or by the line between them (justify)
+    fx: { center: [[5, 0.5], [19, 0.5]], between: [[2, 0.5], [22, 0.5]], justify: [[8, 0.5], [16, 0.5]] }[how].map(([x, k], i) => resize([`b${i}`], key, k, H([12, x]), i * 3))
   };
 }
 
@@ -564,14 +564,16 @@ export default tidied({
     plan: '主体：上下两根横条（22×7，相距 4），撑满宽度',
     weights: { [P]: 1 },
     draw(g) { return [shell(g.box(1, 3, 22, 7, 1.75), { n: 'a', role: P }), shell(g.box(1, 14, 22, 7, 1.75), { n: 'b', role: P })]; },
-    fx: { t: 'from', on: ['a', 'b'], o: [12, 12], sx: 0.7 }
+    // the bars draw in from both sides and stretch out to them again, one after the other
+    fx: [resize(['a'], 'gx', 0.7, [12, 12]), resize(['b'], 'gx', 0.45, [12, 12], 2)]
   },
   'stretch-vertical': {
     label: '纵向拉伸', key: 'portrait',
     plan: '主体：左右两根竖条（7×22，相距 4），撑满高度',
     weights: { [P]: 1 },
     draw(g) { return [shell(g.box(3, 1, 7, 22, 1.75), { n: 'a', role: P }), shell(g.box(14, 1, 7, 22, 1.75), { n: 'b', role: P })]; },
-    fx: { t: 'from', on: ['a', 'b'], o: [12, 12], sy: 0.7 }
+    // the bars draw in from the top and bottom and stretch out to them again, one after the other
+    fx: [resize(['a'], 'gy', 0.7, [12, 12]), resize(['b'], 'gy', 0.45, [12, 12], 2)]
   },
   'bring-to-front': stack3(true, '移到最前'),
   'send-to-back': stack3(false, '移到最后'),

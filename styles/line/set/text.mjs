@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Kubai087. Licensed under the Kubai Icons License; see LICENSE.
 // text: icons of this catalogue category (catalog.mjs), drawn by the rules in GUIDE.md.
 // To draw: pen eraser highlighter table languages align-left align-center align-right align-justify bold italic underline strikethrough heading type text-size list-ordered list-checks indent outdent quote text-cursor clipboard-paste
-import { n, P, S, D, cup, arch, heart, pin, cloud, hill, flagCloth, star, gear, speaker, clipCut, shell, line, solid } from '../parts.mjs';
+import { n, P, S, D, resize, sprout, cup, arch, heart, pin, cloud, hill, flagCloth, star, gear, speaker, clipCut, shell, line, solid } from '../parts.mjs';
 import { slash } from '../kit.mjs';
 import { off, offFill } from '../variants.mjs';
 import { tidied } from '../tidy.mjs';
@@ -124,8 +124,8 @@ const set = {
     plan: '主体：四行字线，长短相间，左端对齐',
     weights: { [P]: 1 },
     draw(g) { return ROWS.map((y, i) => line(row(g, y, LONG[0], i % 2 ? LONG[0] + SHORT : LONG[1]), { n: `l${i}`, role: P })); },
-    // the short lines slide in and settle against the left edge
-    fx: { t: 'from', on: ['l1', 'l3'], x: 5 },
+    // the text is set anew: the left ends stay on the margin, only the right ends move
+    fx: [0.7, 1.8, 0.5, 1.4].map((k, i) => resize([`l${i}`], 'gx', k, [3, 12], i)),
     allow: { optical: '短线靠左是图标的含义，左端贴参考线，重心随之偏左' }
   },
   'align-center': {
@@ -133,23 +133,28 @@ const set = {
     plan: '主体：四行字线，长短相间，居中',
     weights: { [P]: 1 },
     draw(g) { return ROWS.map((y, i) => line(row(g, y, i % 2 ? 12 - SHORT / 2 : LONG[0], i % 2 ? 12 + SHORT / 2 : LONG[1]), { n: `l${i}`, role: P })); },
-    fx: [{ t: 'from', on: ['l1'], x: -4 }, { t: 'from', on: ['l3'], x: 4 }]
+    // the text is set anew: every line stays centred, both its ends move alike
+    fx: [0.7, 1.8, 0.5, 1.4].map((k, i) => resize([`l${i}`], 'gx', k, [12, 12], i))
   },
   'align-right': {
     label: '右对齐', key: 'square',
     plan: '主体：四行字线，长短相间，右端对齐',
     weights: { [P]: 1 },
     draw(g) { return ROWS.map((y, i) => line(row(g, y, i % 2 ? LONG[1] - SHORT : LONG[0], LONG[1]), { n: `l${i}`, role: P })); },
-    fx: { t: 'from', on: ['l1', 'l3'], x: -5 },
+    // the text is set anew: the right ends stay on the margin, only the left ends move
+    fx: [0.7, 1.8, 0.5, 1.4].map((k, i) => resize([`l${i}`], 'gx', k, [21, 12], i)),
     allow: { optical: '短线靠右是图标的含义，右端贴参考线，重心随之偏右' }
   },
   'align-justify': {
     label: '两端对齐', key: 'square',
     plan: '主体：四行等长的字线，两端都对齐（比菜单多一行）',
     weights: { [P]: 1 },
-    draw(g) { return ROWS.map((y, i) => line(row(g, y, LONG[0], LONG[1]), { n: `l${i}`, role: P })); },
-    // the lines stretch out to both edges
-    fx: { t: 'from', on: ['l0', 'l1', 'l2', 'l3'], o: [12, 12], sx: 0.62 }
+    draw(g) {
+      // the second words of the middle lines, shown only while a gap is open before them
+      return [...ROWS.map((y, i) => line(row(g, y, LONG[0], LONG[1]), { n: `l${i}`, role: P })), ...[16, 12].map((x, i) => line(row(g, ROWS[i + 1], x, LONG[1]), { n: `w${i + 1}`, role: P, ghost: true }))];
+    },
+    // a word gap opens in the middle lines and closes again: both ends stay on the margins
+    fx: [resize(['l1'], 'gx', 0.5, [3, 12], 1), sprout(['w1'], 'gx', [21, 12], 1), resize(['l2'], 'gx', 0.28, [3, 12], 3), sprout(['w2'], 'gx', [21, 12], 3)]
   },
   bold: {
     label: '加粗', key: 'square', fit: 'y',

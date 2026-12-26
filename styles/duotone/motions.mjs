@@ -34,6 +34,16 @@ const inWindow = (x, y, w, h, c) => {
 };
 const WINDOW = inWindow(1, 2, 14, 12, R3);
 
+// Lines of aligned text set anew: each moves smoothly from its rest value to `to` and stays, wait
+// steps after the first. The last key holds, so nothing swings past its place.
+const settleAt = (to, wait = 0, rest = 0) => [0, 1, 2, 3, 4, 5].map((i) => +(rest + (to - rest) * Math.min(1, Math.max(0, (i + 1 - wait) / 3))).toFixed(3));
+// A line drawn from its aligned end keeps share w of its length: only the free end moves.
+const keep = (w, wait) => ({ w: settleAt(w, wait, 1) });
+// A drawn line moved along itself, for one that stays centred.
+const along = (x, wait) => ({ x: settleAt(x, wait) });
+// A hover-only stroke that grows out of a line's end cap, from its first point.
+const grow = (wait) => ({ rest: { w: 0 }, w: settleAt(1, wait) });
+
 export const MOTION = {
   folder: { say: '从文件夹里抽出一张纸', moves: { 0: { y: [-5.5, -4.5] } } },
   'file-text': {
@@ -242,16 +252,17 @@ export const MOTION = {
   'arrow-left-right': { say: '上面的箭头向右、下面的向左各推一下', moves: { 1: { x: [0.75, 0] }, 2: { x: [-0.75, 0] } } },
   'arrow-up-down': { say: '左边的箭头向上、右边的向下各推一下', moves: { 1: { y: [-0.75, 0] }, 2: { y: [0.75, 0] } } },
   'align-left': {
-    say: '三行从左边依次写出',
-    moves: { 0: { w: [0, 1, 1, 1] }, 1: { w: [0, 0, 1, 1] }, 2: { w: [0, 0, 0, 1] } }
+    say: '左边始终对齐不动，各行右端依次伸缩成新的长度',
+    add: [{ layer: L('M9 8H14', { sw: 2 }) }], moves: { 0: keep(0.7), a0: grow(1), 2: keep(0.5, 2) }, ms: 840
   },
   'align-center': {
-    say: '三行从中间依次向两边展开',
-    moves: { 0: { sx: [0, 1, 1, 1], o: [8, 3.5] }, 1: { sx: [0, 0, 1, 1], o: [8, 8] }, 2: { sx: [0, 0, 0, 1], o: [8, 12.5] } }
+    say: '中线始终不动，各行依次向两边对称伸缩成新的长度',
+    add: [{ layer: L('M4.5 8H2', { sw: 2 }) }, { layer: L('M11.5 8H14', { sw: 2 }) }],
+    moves: { 0: { ...keep(0.7), ...along(1.8) }, ...same(['a0', 'a1'], grow(1)), 2: { ...keep(0.5, 2), ...along(3, 2) } }, ms: 840
   },
   'align-right': {
-    say: '三行从右边依次写出',
-    moves: { 0: { w: [0, 1, 1, 1] }, 1: { w: [0, 0, 1, 1] }, 2: { w: [0, 0, 0, 1] } }
+    say: '右边始终对齐不动，各行左端依次伸缩成新的长度',
+    add: [{ layer: L('M7 8H2', { sw: 2 }) }], moves: { 0: keep(0.7), a0: grow(1), 2: keep(0.5, 2) }, ms: 840
   },
   table: {
     say: '表头下面的两行依次铺开',
@@ -1202,7 +1213,12 @@ Object.assign(MOTION, {
   scroll: { say: '卷轴向下再展开一截', moves: { 0: { sy: 12 / 11, o: [8, 2.5] }, 3: { y: 1 } } },
   'notebook-pen': { say: '笔尖在本子上来回书写', moves: { 2: { r: [-7, 5, -3, 1, 0], o: [6.22, 12.78] } } },
   pen: { say: '笔尖抵住纸面，左右摆动着书写', moves: { all: { r: [-6, 5, -3, 0], o: [1.74, 14.26] } } },
-  'align-justify': { say: '每行向中间收拢，再撑满两端', moves: { 0: { sx: [0.6, 1, 1, 1, 1], o: [8, 3.5] }, 1: { sx: [1, 0.6, 1, 1, 1], o: [8, 6.5] }, 2: { sx: [1, 1, 0.6, 1, 1], o: [8, 9.5] }, 3: { sx: [1, 1, 1, 0.6, 1], o: [8, 12.5] } } },
+  'align-justify': {
+    // Each second word grows in from the right margin as its line draws back ahead of it.
+    say: '两端始终对齐不动，中间两行的词距依次拉开',
+    add: [{ layer: L('M14 6.5H11', { sw: 2 }) }, { layer: L('M14 9.5H8', { sw: 2 }) }],
+    moves: { 1: keep(0.46), a0: grow(0), 2: keep(0.21, 1), a1: grow(1) }, ms: 840
+  },
   'list-ordered': { say: '前两项交换位置，编号不动', moves: { 2: { y: 7 }, 3: { y: -7 } } },
   'clipboard-paste': { say: '箭头往下一按，下面的一行铺开', moves: { 2: { y: [1, 0] }, 3: { sx: [0, 1], o: [8, 11.875] } } },
   'heading-1': { say: '先重写 H，再重写 1，始终留着一部分', moves: { 1: { w: [0, 1, 1] }, 2: { w: [1, 0, 1] } } },
