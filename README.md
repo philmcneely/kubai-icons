@@ -387,4 +387,4 @@ Under the Kubai Icons License:
 - **Use and share the skill freely.** You may run it for any work, change it for your own use, and share exact, unmodified copies for free.
 - **Don't republish it as something else.** Don't distribute a modified or translated version of the rules (`PROMPT.md`, `SKILL.md`), sell the skill, remove its notices, or present it under another name or as your own work.
 
-[LICENSING.md](LICENSING.md) lists which file falls under which license. Notices for the line icons that follow [Lucide](https://lucide.dev) and [Feather](https://feathericons.com) are in [THIRD-PARTY-NOTICES.txt](licenses/THIRD-PARTY-NOTICES.txt). The Kubai and Lumno names and logos are not licensed for reuse. The construction comes from the bookmark folder icon in [Lumno](https://github.com/kubai087/lumno-extension).
+[LICENSING.md](LICENSING.md) lists which file falls under which license. See also the [third-party notices](licenses/THIRD-PARTY-NOTICES.txt). The Kubai and Lumno names and logos are not licensed for reuse. The construction comes from the bookmark folder icon in [Lumno](https://github.com/kubai087/lumno-extension).
